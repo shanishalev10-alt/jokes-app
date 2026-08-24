@@ -73,7 +73,7 @@ const readJoke = (name) => {
     console.log(chalk.bold.underline(jokeToRead.name));
     console.log(jokeToRead.joke);
   } else {
-    console.log(chalk.red("No such joke"));
+    console.log(chalk.red(`There is no joke named '${name}'.`));
   }
 };
 
