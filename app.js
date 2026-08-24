@@ -1,31 +1,13 @@
 const yargs = require("yargs");
 const jokesFunctions = require("./jokes.js");
-const { type } = require("node:os");
 
 yargs.version("1.1.0");
 
 yargs.command({
   command: "add",
   describe: "Add a new joke",
-  builder: {
-    name: {
-      describe: "Joke writer name",
-      demandOption: true,
-      type: "string",
-    },
-    age: {
-      describe: "Joke writer age",
-      demandOption: true,
-      type: "number",
-    },
-    joke: {
-      describe: "Joke body",
-      demandOption: true,
-      type: "string",
-    },
-  },
-  handler(argv) {
-    jokesFunctions.addJoke(argv.name, argv.age, argv.joke);
+  handler() {
+    jokesFunctions.addJoke();
   },
 });
 
@@ -34,7 +16,7 @@ yargs.command({
   describe: "Remove a joke by name",
   builder: {
     name: {
-      describe: "Joke writer name",
+      describe: "Joke name",
       demandOption: true,
       type: "string",
     },
@@ -54,36 +36,31 @@ yargs.command({
 
 yargs.command({
   command: "read",
+  describe: "Read a joke by its name.",
   builder: {
     name: {
-      describe: "Joke writer name",
+      describe: "Joke name",
       demandOption: true,
       type: "string",
     },
   },
-  describe: "Read a joke by its name.",
   handler(argv) {
     jokesFunctions.readJoke(argv.name);
   },
 });
 
 yargs.command({
-  command: "edit",
+  command: "dadit",
+  describe: "Edit an existing joke by name, and switch it to a dad joke.",
   builder: {
     name: {
-      describe: "Joke writer name",
-      demandOption: true,
-      type: "string",
-    },
-    joke: {
-      describe: "New joke body",
+      describe: "Joke name",
       demandOption: true,
       type: "string",
     },
   },
-  describe: "Edit a joke",
   handler(argv) {
-    jokesFunctions.editJoke(argv.name, argv.joke);
+    jokesFunctions.editJoke(argv.name);
   },
 });
 
