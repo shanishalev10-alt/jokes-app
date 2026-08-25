@@ -5,24 +5,21 @@ const { Joke } = require("bee-jokes");
 
 const chance = new Chance();
 const beeJoke = new Joke();
+const fileName = "jokes.json";
 
 const addJoke = () => {
   const jokes = loadJokes();
-  let name = chance.name();
+  let name;
   const age = chance.age();
   const joke = beeJoke.getRandomJoke().joke;
-  const duplicateJokes = jokes.filter((joke) => joke.name === name);
+  let duplicateJoke = jokes.find((joke) => joke.name === name);
 
-  while (duplicateJokes.length > 0) {
+  do {
     name = chance.name();
-    duplicateJokes = jokes.filter((joke) => joke.name === name);
-  }
+    duplicateJoke = jokes.find((joke) => joke.name === name);
+  } while (duplicateJoke);
 
-  jokes.push({
-    name: name,
-    age: age,
-    joke: joke,
-  });
+  jokes.push({ name, age, joke });
 
   saveJokes(jokes);
   console.log(
@@ -32,12 +29,12 @@ const addJoke = () => {
 
 const saveJokes = (jokes) => {
   const dataJson = JSON.stringify(jokes);
-  fs.writeFileSync("jokes.json", dataJson);
+  fs.writeFileSync(fileName, dataJson);
 };
 
 const loadJokes = () => {
   try {
-    const dataBuffer = fs.readFileSync("jokes.json");
+    const dataBuffer = fs.readFileSync(fileName);
     const dataJson = dataBuffer.toString();
     const jokes = JSON.parse(dataJson);
     return jokes;
@@ -49,71 +46,72 @@ const loadJokes = () => {
 const removeJoke = (name) => {
   const jokes = loadJokes();
 
-  const jokeToRemove = jokes.find((joke) => joke.name === name);
-  const jokesToKeep = jokes.filter((joke) => joke.name !== name);
+  const jokesToKeep = jokes.filter(
+    (joke) => joke.name.toLowerCase() !== name.toLowerCase(),
+  );
 
-  if (jokeToRemove) {
-    console.log(chalk.green(`Seccesfully Removed joke named '${name}'.`));
-    saveJokes(jokesToKeep);
-  } else {
-    console.log(chalk.red(`There is no joke named '${name}'.`));
+  if (jokesToKeep.length === jokes.length) {
+    return console.log(chalk.red(`There is no joke named '${name}'.`));
   }
+
+  console.log(chalk.green(`Seccesfully Removed joke named '${name}'.`));
+  saveJokes(jokesToKeep);
 };
 
 const listJokes = () => {
   const jokes = loadJokes();
 
-  if (jokes.length > 0) {
-    console.log(chalk.blue("Jokes:"));
-    jokes.forEach((joke) => {
-      console.log(chalk.bold.underline(joke.name));
-      console.log(joke.age);
-      console.log(joke.joke);
-    });
-  } else {
-    console.log(chalk.red("No no Jokes yet!"));
+  if (jokes.length === 0) {
+    return console.log(chalk.red("No no Jokes yet!"));
   }
+
+  console.log(chalk.blue("Jokes:"));
+  jokes.forEach((joke) => {
+    console.log(chalk.bold.underline(joke.name));
+    console.log(`Age: ${joke.age}`);
+    console.log(`Joke: ${joke.joke}`);
+  });
 };
 
 const readJoke = (name) => {
   const jokes = loadJokes();
 
-  const jokeToRead = jokes.find((joke) => joke.name === name);
+  const jokeToRead = jokes.find(
+    (joke) => joke.name.toLowerCase() === name.toLowerCase(),
+  );
 
-  if (jokeToRead) {
-    console.log(chalk.bold.underline(jokeToRead.name));
-    console.log(jokeToRead.age)
-    console.log(jokeToRead.joke);
-  } else {
-    console.log(chalk.red(`There is no joke named '${name}'.`));
+  if (!jokeToRead) {
+    return console.log(chalk.red(`There is no joke named '${name}'.`));
   }
+
+  console.log(chalk.bold.underline(jokeToRead.name));
+  console.log(chalk.bold(`Age: `), `${jokeToRead.age}`);
+  console.log(chalk.bold(`Joke: `), `${jokeToRead.joke}`);
 };
 
 const editJoke = (name) => {
   const jokes = loadJokes();
-  let jokeToEdit = jokes.find((joke) => joke.name === name);
+  let jokeToEdit = jokes.find(
+    (joke) => joke.name.toLowerCase() === name.toLowerCase(),
+  );
 
-  if (jokeToEdit) {
-    let newDadJoke;
-
-    const jokesToSave = jokes.map((joke) => {
-      if (joke.name === name) {
-        newDadJoke = beeJoke.getJoke({ category: "dadjokes", lang: "en" }).joke;
-        joke.joke = newDadJoke;
-      }
-      return joke;
-    });
-
-    console.log(
-      chalk.bgGreen.bold(
-        `The joke with the name '${name}',\nhas been succesfuly changed to:\n'${newDadJoke}'`,
-      ),
-    );
-
-    saveJokes(jokesToSave);
-  } else {
-    console.log(chalk.bgRed.bold(`There is no joke named '${name}'.`));
+  if (!jokeToEdit) {
+    return console.log(chalk.bgRed.bold(`There is no joke named '${name}'.`));
   }
+
+  const newDadJoke = beeJoke.getJoke({
+    category: "dadjokes",
+    lang: "en",
+  }).joke;
+  jokeToEdit.joke = newDadJoke;
+
+  console.log(
+    chalk.bgGreen.bold(
+      `The joke with the name '${name}',\nhas been succesfuly changed to:\n'${newDadJoke}'`,
+    ),
+  );
+
+  saveJokes(jokes);
 };
 
 module.exports = {
